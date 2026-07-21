@@ -1,0 +1,18 @@
+// Single-query posture tiering across the tenant
+// Strong   : immutability Locked, soft delete AlwaysOn, retention >= 30 days
+// Moderate : immutability Enabled or Locked, soft delete not Disabled
+// Weak     : everything else
+//
+// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+resources
+| where type =~ "microsoft.recoveryservices/vaults"
+| extend
+    ImmutabilityState = coalesce(tostring(properties.immutabilitySettings.immutabilityState), "NotConfigured"),
+    SoftDeleteState   = coalesce(tostring(properties.securitySettings.softDeleteSettings.softDeleteState), "Unknown"),
+    SoftDeleteDays    = toint(properties.securitySettings.softDeleteSettings.softDeleteRetentionPeriodInDays)
+| extend Tier = case(
+    ImmutabilityState == "Locked" and SoftDeleteState == "AlwaysOn" and SoftDeleteDays >= 30, "Strong",
+    ImmutabilityState in ("Enabled", "Locked") and SoftDeleteState != "Disabled", "Moderate",
+    "Weak")
+| summarize VaultCount = count() by Tier
+| order by Tier asc

@@ -1,0 +1,13 @@
+// Enumerate Resource Guard resources in the tenant
+// Verify each lives in a separate subscription from the vaults it protects,
+// managed by a different administrative team.
+//
+// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+resources
+| where type =~ "microsoft.dataprotection/resourceguards"
+| project
+    GuardName      = name,
+    ResourceGroup  = resourceGroup,
+    SubscriptionId = subscriptionId,
+    Location       = location
+| order by GuardName asc

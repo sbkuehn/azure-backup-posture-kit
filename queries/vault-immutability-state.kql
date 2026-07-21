@@ -1,0 +1,20 @@
+// Vault immutability and soft delete state across the tenant
+// Paste into Azure Resource Graph Explorer or run via:
+//   az graph query -q "$(cat queries/vault-immutability-state.kql)"
+//
+// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+resources
+| where type =~ "microsoft.recoveryservices/vaults"
+| extend
+    ImmutabilityState = coalesce(tostring(properties.immutabilitySettings.immutabilityState), "NotConfigured"),
+    SoftDeleteState   = coalesce(tostring(properties.securitySettings.softDeleteSettings.softDeleteState), "Unknown"),
+    SoftDeleteDays    = tostring(properties.securitySettings.softDeleteSettings.softDeleteRetentionPeriodInDays)
+| project
+    VaultName      = name,
+    ResourceGroup  = resourceGroup,
+    SubscriptionId = subscriptionId,
+    Location       = location,
+    ImmutabilityState,
+    SoftDeleteState,
+    SoftDeleteDays
+| order by VaultName asc
