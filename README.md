@@ -44,7 +44,7 @@ Install-Module Az.Accounts, Az.RecoveryServices, Az.ResourceGraph -Scope Current
 ### Install
 
 ```powershell
-git clone https://github.com/sbkuehn/AzureBackupPostureToolkit.git
+git clone https://github.com/sbkuehn/azure-backup-posture-kit.git
 cd AzureBackupPostureToolkit
 Import-Module ./src/AzureBackupPostureToolkit.psd1
 ```
