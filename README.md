@@ -102,8 +102,7 @@ AzureBackupPostureToolkit/
 │   ├── AzureBackupPostureToolkit.psm1    # Module loader
 │   ├── Public/                           # Exported functions
 │   └── Private/                          # Internal helpers
-├── scripts/
-│   └── azcli/                            # Azure CLI + bash equivalents
+├── azcli-scripts/                        # Azure CLI + bash equivalents
 ├── queries/                              # Azure Resource Graph (KQL)
 ├── docs/                                 # Concepts and remediation guidance
 ├── examples/                             # Usage scenarios
@@ -118,10 +117,10 @@ If PowerShell is not your pipeline of choice:
 
 ```bash
 # Tenant-wide vault inventory with security signals
-./scripts/azcli/get-vault-inventory.sh
+./azcli-scripts/get-vault-inventory.sh
 
 # Soft delete audit with configurable retention floor
-./scripts/azcli/audit-soft-delete.sh --floor-days 30
+./azcli-scripts/audit-soft-delete.sh --floor-days 30
 ```
 
 ## Resource Graph Path
