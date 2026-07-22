@@ -3,11 +3,11 @@
 [![PowerShell](https://img.shields.io/badge/PowerShell-7.2%2B-blue.svg)](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell)
 [![Az Module](https://img.shields.io/badge/Az.RecoveryServices-Required-0078D4.svg)](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.1.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-1.2.0-informational.svg)](CHANGELOG.md)
 
 Cross-subscription auditing and posture assessment for Azure Backup security capabilities across **both vault types**, Recovery Services Vaults and Backup Vaults: Immutable Vaults, Multi-User Authorization (Resource Guard), soft delete, and enhanced backup policies.
 
-Companion repository for the Cloudy Musings blog post: **[Maybe I Owe Azure Backup an Apology](https://shankuehn.io)**
+Companion repository for the Cloudy Musings blog post: **[Maybe I Owe Azure Backup an Apology](https://www.shankuehn.io/post/maybe-i-owe-azure-backup-an-apology)**
 
 ## Why This Exists
 
@@ -27,6 +27,7 @@ And it answers it for the whole Azure Backup estate. Recovery Services Vaults pr
 | Soft delete audit | `Get-AbptSoftDeleteAudit` | Vaults where soft delete is disabled, reversible, or under your retention floor |
 | Resource Guard status | `Get-AbptResourceGuardStatus` | Which vaults have Multi-User Authorization protecting destructive operations |
 | Posture report | `Get-AbptPostureReport` | Tiered Strong / Moderate / Weak assessment with prioritized findings, exportable to CSV, JSON, or HTML |
+| Enhanced policy coverage | `Get-AbptEnhancedPolicyCoverage` | Which protected VMs are on enhanced policies (four-hour capable) versus standard, with migration candidates flagged |
 | Immutability remediation | `Set-AbptImmutability` | Enable (and optionally lock) immutability on target vaults, with WhatIf support |
 
 Azure CLI equivalents for the read-only operations live in [`azcli-scripts`](azcli-scripts) for teams standardized on bash pipelines. Azure Resource Graph queries live in [`queries`](queries) for instant tenant-wide visibility without subscription iteration.
@@ -151,7 +152,7 @@ Locked immutability is the point, not a side effect. Do not lock a vault until r
 ## Roadmap
 
 - [x] Backup Vault coverage via Az.DataProtection (shipped in v1.1.0)
-- [ ] `Get-AbptEnhancedPolicyCoverage`: identify VMs on standard policies that qualify for four-hour recovery points
+- [x] `Get-AbptEnhancedPolicyCoverage`: identify VMs on standard policies that qualify for four-hour recovery points (shipped in v1.2.0)
 - [ ] `New-AbptResourceGuard`: scaffold a Resource Guard deployment with cross-subscription role assignments
 - [ ] Bicep and Terraform samples for vault deployment with security controls as default
 - [ ] Azure DevOps and GitHub Actions pipeline samples for continuous posture reporting

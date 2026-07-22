@@ -1,0 +1,29 @@
+// VM backup policy sub types across the tenant
+// Enhanced policies support recovery points as frequently as every four
+// hours; standard policies are daily. Policy sub type property names have
+// shifted across API versions, so this checks the known locations.
+//
+// Paste into Azure Resource Graph Explorer or run via:
+//   az graph query -q "$(cat queries/vm-policy-subtype.kql)"
+//
+// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+recoveryservicesresources
+| where type =~ "microsoft.recoveryservices/vaults/backuppolicies"
+| extend
+    BackupManagementType = tostring(properties.backupManagementType),
+    PolicySubType        = coalesce(
+        tostring(properties.policySubType),
+        tostring(properties.policyType),
+        "Unknown")
+| where BackupManagementType =~ "AzureIaasVM"
+| extend PolicySubType = case(
+    PolicySubType has "Enhanced", "Enhanced",
+    PolicySubType has "Standard", "Standard",
+    "Unknown")
+| project
+    PolicyName     = name,
+    VaultId        = tostring(split(id, "/backupPolicies/")[0]),
+    SubscriptionId = subscriptionId,
+    PolicySubType
+| summarize PolicyCount = count() by PolicySubType, SubscriptionId
+| order by PolicySubType asc

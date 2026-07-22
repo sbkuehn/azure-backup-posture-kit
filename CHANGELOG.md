@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-07-22
+
+### Added
+
+- `Get-AbptEnhancedPolicyCoverage`: enumerates protected Azure VMs across Recovery Services Vaults and reports each VM's backup policy sub type (Standard or Enhanced), schedule frequency, and enhanced-eligibility flag. `-StandardOnly` returns the migration candidate list. Policy sub type detection handles property name drift across Az.RecoveryServices versions, with a schedule-shape inference fallback (V2 and hourly schedules imply enhanced policies)
+- Resource Graph query (`vm-policy-subtype.kql`) for a fast tenant-wide view of VM backup policy sub types
+- Pester coverage for policy sub type classification and frequency extraction
+
+### Changed
+
+- README companion link now points directly at the blog post
+- Roadmap updated: enhanced policy coverage shipped
+
 ## [1.1.0] - 2026-07-22
 
 ### Added

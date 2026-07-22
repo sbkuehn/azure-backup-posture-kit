@@ -1,6 +1,6 @@
 @{
     RootModule        = 'AzureBackupPostureToolkit.psm1'
-    ModuleVersion     = '1.1.0'
+    ModuleVersion     = '1.2.0'
     GUID              = '3f8c1a72-9b4e-4d61-a5c8-2e7d90f4b6aa'
     Author            = 'Shannon Eldridge-Kuehn'
     CompanyName       = 'Cloudy Musings'
@@ -20,6 +20,7 @@
         'Get-AbptSoftDeleteAudit'
         'Get-AbptResourceGuardStatus'
         'Get-AbptPostureReport'
+        'Get-AbptEnhancedPolicyCoverage'
         'Set-AbptImmutability'
     )
 
@@ -32,7 +33,7 @@
             Tags         = @('Azure', 'AzureBackup', 'Security', 'CyberRecovery', 'Immutability', 'ResourceGuard', 'FinOps', 'Governance')
             LicenseUri   = 'https://github.com/sbkuehn/azure-backup-posture-kit/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/sbkuehn/azure-backup-posture-kit'
-            ReleaseNotes = 'v1.1.0: Backup Vault support via Az.DataProtection. See CHANGELOG.md.'
+            ReleaseNotes = 'v1.2.0: Enhanced policy coverage reporting. See CHANGELOG.md.'
         }
     }
 }

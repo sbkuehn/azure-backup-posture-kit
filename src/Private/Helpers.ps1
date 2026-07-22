@@ -310,3 +310,89 @@ function Get-AbptFinding {
 
     return ($findings -join '; ')
 }
+
+function ConvertTo-AbptPolicySubType {
+    <#
+    .SYNOPSIS
+        Determines the sub type (Standard or Enhanced) of a VM backup policy.
+
+    .DESCRIPTION
+        Az.RecoveryServices has surfaced the policy sub type under different
+        property names across versions (PolicySubType, PolicySubtype). This
+        function checks known locations and falls back to inference: V2
+        schedule policies (hourly capable) only exist on enhanced policies.
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [object]$Policy
+    )
+
+    foreach ($candidate in @('PolicySubType', 'PolicySubtype')) {
+        if ($Policy.PSObject.Properties.Name -contains $candidate -and $Policy.$candidate) {
+            $raw = [string]$Policy.$candidate
+            if ($raw -match 'Enhanced') { return 'Enhanced' }
+            if ($raw -match 'Standard') { return 'Standard' }
+        }
+    }
+
+    # Inference fallback: V2 schedule objects belong to enhanced policies
+    if ($Policy.PSObject.Properties.Name -contains 'SchedulePolicy' -and $Policy.SchedulePolicy) {
+        $scheduleTypeName = $Policy.SchedulePolicy.GetType().Name
+        if ($scheduleTypeName -match 'V2') { return 'Enhanced' }
+        if ($Policy.SchedulePolicy.PSObject.Properties.Name -contains 'ScheduleRunFrequency' -and
+            [string]$Policy.SchedulePolicy.ScheduleRunFrequency -eq 'Hourly') {
+            return 'Enhanced'
+        }
+        return 'Standard'
+    }
+
+    return 'Unknown'
+}
+
+function Get-AbptPolicyFrequency {
+    <#
+    .SYNOPSIS
+        Extracts a human-readable schedule frequency from a backup policy.
+
+    .DESCRIPTION
+        Returns strings like 'Hourly (every 4h)', 'Daily', or 'Weekly'.
+        Handles both standard and enhanced (V2) schedule policy shapes
+        defensively; returns Unknown when the shape is unrecognized.
+    #>
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory)]
+        [object]$Policy
+    )
+
+    if (-not ($Policy.PSObject.Properties.Name -contains 'SchedulePolicy') -or -not $Policy.SchedulePolicy) {
+        return 'Unknown'
+    }
+
+    $schedule = $Policy.SchedulePolicy
+
+    $frequency = $null
+    if ($schedule.PSObject.Properties.Name -contains 'ScheduleRunFrequency' -and $schedule.ScheduleRunFrequency) {
+        $frequency = [string]$schedule.ScheduleRunFrequency
+    }
+
+    if ($frequency -eq 'Hourly') {
+        $interval = $null
+        foreach ($candidate in @('HourlySchedule', 'ScheduleInterval')) {
+            if ($schedule.PSObject.Properties.Name -contains $candidate -and $schedule.$candidate) {
+                $node = $schedule.$candidate
+                if ($node -is [int]) { $interval = $node; break }
+                if ($node.PSObject.Properties.Name -contains 'Interval' -and $null -ne $node.Interval) {
+                    $interval = [int]$node.Interval
+                    break
+                }
+            }
+        }
+        if ($interval) { return "Hourly (every ${interval}h)" }
+        return 'Hourly'
+    }
+
+    if ($frequency) { return $frequency }
+    return 'Unknown'
+}

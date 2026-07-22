@@ -33,6 +33,7 @@ Describe 'Module manifest' {
             'Get-AbptSoftDeleteAudit'
             'Get-AbptResourceGuardStatus'
             'Get-AbptPostureReport'
+            'Get-AbptEnhancedPolicyCoverage'
             'Set-AbptImmutability'
         )
         $exported = (Get-Module AzureBackupPostureToolkit).ExportedFunctions.Keys
@@ -89,6 +90,63 @@ Describe 'Get-AbptBackupVaultSecuritySignals' {
             ResourceGuardConfigured = $false
         }
         Get-AbptPostureTier -Signals $bvSignals | Should -Be 'Strong'
+    }
+}
+
+Describe 'ConvertTo-AbptPolicySubType' {
+    It 'reads an explicit Enhanced sub type property' {
+        $policy = [PSCustomObject]@{ Name = 'p1'; PolicySubType = 'Enhanced' }
+        ConvertTo-AbptPolicySubType -Policy $policy | Should -Be 'Enhanced'
+    }
+
+    It 'reads an explicit Standard sub type property' {
+        $policy = [PSCustomObject]@{ Name = 'p2'; PolicySubType = 'Standard' }
+        ConvertTo-AbptPolicySubType -Policy $policy | Should -Be 'Standard'
+    }
+
+    It 'infers Enhanced from an hourly schedule when the property is absent' {
+        $policy = [PSCustomObject]@{
+            Name           = 'p3'
+            SchedulePolicy = [PSCustomObject]@{ ScheduleRunFrequency = 'Hourly' }
+        }
+        ConvertTo-AbptPolicySubType -Policy $policy | Should -Be 'Enhanced'
+    }
+
+    It 'infers Standard from a daily schedule when the property is absent' {
+        $policy = [PSCustomObject]@{
+            Name           = 'p4'
+            SchedulePolicy = [PSCustomObject]@{ ScheduleRunFrequency = 'Daily' }
+        }
+        ConvertTo-AbptPolicySubType -Policy $policy | Should -Be 'Standard'
+    }
+
+    It 'returns Unknown when nothing is determinable' {
+        $policy = [PSCustomObject]@{ Name = 'p5' }
+        ConvertTo-AbptPolicySubType -Policy $policy | Should -Be 'Unknown'
+    }
+}
+
+Describe 'Get-AbptPolicyFrequency' {
+    It 'formats an hourly interval' {
+        $policy = [PSCustomObject]@{
+            SchedulePolicy = [PSCustomObject]@{
+                ScheduleRunFrequency = 'Hourly'
+                HourlySchedule       = [PSCustomObject]@{ Interval = 4 }
+            }
+        }
+        Get-AbptPolicyFrequency -Policy $policy | Should -Be 'Hourly (every 4h)'
+    }
+
+    It 'passes Daily through' {
+        $policy = [PSCustomObject]@{
+            SchedulePolicy = [PSCustomObject]@{ ScheduleRunFrequency = 'Daily' }
+        }
+        Get-AbptPolicyFrequency -Policy $policy | Should -Be 'Daily'
+    }
+
+    It 'returns Unknown for missing schedule' {
+        $policy = [PSCustomObject]@{ Name = 'p' }
+        Get-AbptPolicyFrequency -Policy $policy | Should -Be 'Unknown'
     }
 }
 
