@@ -30,8 +30,8 @@
     PrivateData       = @{
         PSData = @{
             Tags         = @('Azure', 'AzureBackup', 'Security', 'CyberRecovery', 'Immutability', 'ResourceGuard', 'FinOps', 'Governance')
-            LicenseUri   = 'https://github.com/sbkuehn/AzureBackupPostureToolkit/blob/main/LICENSE'
-            ProjectUri   = 'https://github.com/sbkuehn/AzureBackupPostureToolkit'
+            LicenseUri   = 'https://github.com/sbkuehn/azure-backup-posture-kit/blob/main/LICENSE'
+            ProjectUri   = 'https://github.com/sbkuehn/azure-backup-posture-kit'
             ReleaseNotes = 'v1.1.0: Backup Vault support via Az.DataProtection. See CHANGELOG.md.'
         }
     }
