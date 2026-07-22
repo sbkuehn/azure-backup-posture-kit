@@ -18,4 +18,4 @@ $productionSubs = @(
 # Production gets a 45 day floor; adjust to your detection window
 Get-AbptSoftDeleteAudit -SubscriptionId $productionSubs -FloorDays 45 |
     Sort-Object Compliant, VaultName |
-    Format-Table Subscription, VaultName, SoftDeleteState, SoftDeleteRetentionDays, RecommendedAction -Wrap
+    Format-Table Subscription, VaultType, VaultName, SoftDeleteState, SoftDeleteRetentionDays, RecommendedAction -Wrap

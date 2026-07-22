@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-07-22
+
+### Added
+
+- **Backup Vault support** (microsoft.dataprotection/backupvaults) via Az.DataProtection, across the entire toolkit: inventory, soft delete audit, Resource Guard status, posture report, and immutability remediation
+- `VaultType` column on all output objects and report formats (console, CSV, JSON, HTML)
+- `-VaultType` parameter (RecoveryServicesVault, BackupVault, All) on all reporting functions for scoped runs
+- State normalization helpers (`ConvertTo-AbptImmutabilityState`, `ConvertTo-AbptSoftDeleteState`) mapping the differing vocabularies of the two vault APIs (Unlocked vs Enabled, On/Off vs Enabled/Disabled) to a canonical set, so tiering logic applies identically to both vault types
+- KQL queries rewritten as unions across both resource types with in-query state normalization
+- Azure CLI scripts updated for dual vault coverage
+- Pester coverage for state normalization and Backup Vault signal extraction
+
+### Fixed
+
+- v1.0 covered Recovery Services Vaults only, despite the companion blog post discussing immutability for both vault types. Backup Vaults hold Azure Blobs, Managed Disks, PostgreSQL, and AKS backups, so a posture report that skipped them was answering an incomplete question.
+
 ## [1.0.0] - 2026-07-21
 
 ### Added

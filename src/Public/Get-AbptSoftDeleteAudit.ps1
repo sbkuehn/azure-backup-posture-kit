@@ -45,6 +45,10 @@ function Get-AbptSoftDeleteAudit {
         [string[]]$SubscriptionId,
 
         [Parameter()]
+        [ValidateSet('RecoveryServicesVault', 'BackupVault', 'All')]
+        [string]$VaultType = 'All',
+
+        [Parameter()]
         [ValidateRange(14, 180)]
         [int]$FloorDays = 30,
 
@@ -52,7 +56,7 @@ function Get-AbptSoftDeleteAudit {
         [switch]$IncludeCompliant
     )
 
-    $inventory = Get-AbptVaultInventory -SubscriptionId $SubscriptionId
+    $inventory = Get-AbptVaultInventory -SubscriptionId $SubscriptionId -VaultType $VaultType
 
     foreach ($vault in $inventory) {
         $isAlwaysOn   = $vault.SoftDeleteState -eq 'AlwaysOn'
@@ -79,6 +83,7 @@ function Get-AbptSoftDeleteAudit {
         [PSCustomObject]@{
             PSTypeName              = 'Abpt.SoftDeleteAuditItem'
             Subscription            = $vault.Subscription
+            VaultType               = $vault.VaultType
             VaultName               = $vault.VaultName
             ResourceGroup           = $vault.ResourceGroup
             SoftDeleteState         = $vault.SoftDeleteState

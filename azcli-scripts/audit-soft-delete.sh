@@ -2,10 +2,10 @@
 #
 # audit-soft-delete.sh
 #
-# Exception report: vaults where soft delete is not AlwaysOn or retention
-# is below a configurable floor. AlwaysOn matters because it prevents
-# administrators from disabling soft delete, closing the disable-first
-# attack path in credential compromise scenarios.
+# Exception report covering BOTH vault types: vaults where soft delete is
+# not AlwaysOn or retention is below a configurable floor. AlwaysOn matters
+# because it prevents administrators from disabling soft delete, closing
+# the disable-first attack path in credential compromise scenarios.
 #
 # Requirements:
 #   - Azure CLI with the resource-graph extension
@@ -44,21 +44,34 @@ command -v jq >/dev/null 2>&1 || { echo "jq is required." >&2; exit 1; }
 QUERY=$(cat <<KQL
 resources
 | where type =~ "microsoft.recoveryservices/vaults"
-| extend
-    SoftDeleteState = coalesce(tostring(properties.securitySettings.softDeleteSettings.softDeleteState), "Unknown"),
-    SoftDeleteDays  = toint(properties.securitySettings.softDeleteSettings.softDeleteRetentionPeriodInDays)
+| extend VaultType = "RecoveryServicesVault",
+         SoftDeleteRaw  = tostring(properties.securitySettings.softDeleteSettings.softDeleteState),
+         SoftDeleteDays = toint(properties.securitySettings.softDeleteSettings.softDeleteRetentionPeriodInDays)
+| union (
+    resources
+    | where type =~ "microsoft.dataprotection/backupvaults"
+    | extend VaultType = "BackupVault",
+             SoftDeleteRaw  = tostring(properties.securitySettings.softDeleteSettings.state),
+             SoftDeleteDays = toint(properties.securitySettings.softDeleteSettings.retentionDurationInDays)
+    )
+| extend SoftDeleteState = case(
+    SoftDeleteRaw == "AlwaysOn", "AlwaysOn",
+    SoftDeleteRaw in ("Enabled", "On"), "Enabled",
+    SoftDeleteRaw in ("Disabled", "Off"), "Disabled",
+    "Unknown")
 | where SoftDeleteState != "AlwaysOn" or isnull(SoftDeleteDays) or SoftDeleteDays < ${FLOOR_DAYS}
 | project
+    VaultType,
     VaultName      = name,
     ResourceGroup  = resourceGroup,
     SubscriptionId = subscriptionId,
     SoftDeleteState,
     SoftDeleteDays
-| order by SoftDeleteState asc, VaultName asc
+| order by VaultType asc, SoftDeleteState asc, VaultName asc
 KQL
 )
 
-echo "=== Soft Delete Audit (floor: ${FLOOR_DAYS} days) ==="
+echo "=== Soft Delete Audit, both vault types (floor: ${FLOOR_DAYS} days) ==="
 echo ""
 
 RESULT=$(az graph query -q "$QUERY" --first 1000 --output json)
@@ -71,8 +84,8 @@ fi
 
 echo "$RESULT" | jq -r '
   .data[] |
-  [.VaultName, .ResourceGroup, .SoftDeleteState, (.SoftDeleteDays // "n/a" | tostring)] |
-  @tsv' | column -t -s $'\t' -N "VAULT,RESOURCE_GROUP,STATE,RETENTION_DAYS"
+  [.VaultType, .VaultName, .ResourceGroup, .SoftDeleteState, (.SoftDeleteDays // "n/a" | tostring)] |
+  @tsv' | column -t -s $'\t' -N "TYPE,VAULT,RESOURCE_GROUP,STATE,RETENTION_DAYS"
 
 echo ""
 echo "${COUNT} vault(s) require attention."

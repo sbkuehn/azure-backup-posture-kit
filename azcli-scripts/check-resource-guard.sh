@@ -50,12 +50,17 @@ echo ""
 
 VAULT_QUERY='resources
 | where type =~ "microsoft.recoveryservices/vaults"
-| extend GuardRequests = tostring(properties.resourceGuardOperationRequests)
+| extend VaultType = "RecoveryServicesVault", GuardRequests = tostring(properties.resourceGuardOperationRequests)
+| union (
+    resources
+    | where type =~ "microsoft.dataprotection/backupvaults"
+    | extend VaultType = "BackupVault", GuardRequests = tostring(properties.resourceGuardOperationRequests)
+    )
 | extend MUAConfigured = iff(isnotempty(GuardRequests) and GuardRequests != "[]", "Yes", "No")
-| project VaultName = name, ResourceGroup = resourceGroup, SubscriptionId = subscriptionId, MUAConfigured
-| order by MUAConfigured asc, VaultName asc'
+| project VaultType, VaultName = name, ResourceGroup = resourceGroup, SubscriptionId = subscriptionId, MUAConfigured
+| order by MUAConfigured asc, VaultType asc, VaultName asc'
 
 az graph query -q "$VAULT_QUERY" --first 1000 --output json | jq -r '
   .data[] |
-  [.VaultName, .ResourceGroup, .MUAConfigured] |
-  @tsv' | column -t -s $'\t' -N "VAULT,RESOURCE_GROUP,MUA"
+  [.VaultType, .VaultName, .ResourceGroup, .MUAConfigured] |
+  @tsv' | column -t -s $'\t' -N "TYPE,VAULT,RESOURCE_GROUP,MUA"

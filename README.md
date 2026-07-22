@@ -3,9 +3,9 @@
 [![PowerShell](https://img.shields.io/badge/PowerShell-7.2%2B-blue.svg)](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell)
 [![Az Module](https://img.shields.io/badge/Az.RecoveryServices-Required-0078D4.svg)](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.0.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-1.1.0-informational.svg)](CHANGELOG.md)
 
-Cross-subscription auditing and posture assessment for Azure Backup security capabilities: Immutable Vaults, Multi-User Authorization (Resource Guard), soft delete, and enhanced backup policies.
+Cross-subscription auditing and posture assessment for Azure Backup security capabilities across **both vault types**, Recovery Services Vaults and Backup Vaults: Immutable Vaults, Multi-User Authorization (Resource Guard), soft delete, and enhanced backup policies.
 
 Companion repository for the Cloudy Musings blog post: **[Maybe I Owe Azure Backup an Apology](https://shankuehn.io)**
 
@@ -17,35 +17,37 @@ The gap in most environments is not Azure Backup's feature set. It is the config
 
 This toolkit answers one question at tenant scale: **what is my actual backup security posture, and where do I fix it first?**
 
+And it answers it for the whole Azure Backup estate. Recovery Services Vaults protect Azure VMs, SQL in VMs, SAP HANA, and Azure Files. Backup Vaults protect Azure Blobs, Managed Disks, PostgreSQL, and AKS. Both support immutability, soft delete, and Multi-User Authorization, and both are covered here. (v1.0 covered Recovery Services Vaults only; v1.1 closed the gap. See the CHANGELOG.)
+
 ## What It Does
 
 | Capability | Function | What You Learn |
 |---|---|---|
-| Vault inventory | `Get-AbptVaultInventory` | Every Recovery Services Vault across every subscription, with immutability and soft delete state |
+| Vault inventory | `Get-AbptVaultInventory` | Every Recovery Services Vault AND Backup Vault across every subscription, with normalized immutability and soft delete state |
 | Soft delete audit | `Get-AbptSoftDeleteAudit` | Vaults where soft delete is disabled, reversible, or under your retention floor |
 | Resource Guard status | `Get-AbptResourceGuardStatus` | Which vaults have Multi-User Authorization protecting destructive operations |
 | Posture report | `Get-AbptPostureReport` | Tiered Strong / Moderate / Weak assessment with prioritized findings, exportable to CSV, JSON, or HTML |
 | Immutability remediation | `Set-AbptImmutability` | Enable (and optionally lock) immutability on target vaults, with WhatIf support |
 
-Azure CLI equivalents for the read-only operations live in [`scripts/azcli`](scripts/azcli) for teams standardized on bash pipelines. Azure Resource Graph queries live in [`queries`](queries) for instant tenant-wide visibility without subscription iteration.
+Azure CLI equivalents for the read-only operations live in [`azcli-scripts`](azcli-scripts) for teams standardized on bash pipelines. Azure Resource Graph queries live in [`queries`](queries) for instant tenant-wide visibility without subscription iteration.
 
 ## Quick Start
 
 ### Prerequisites
 
 - PowerShell 7.2 or later
-- Az PowerShell modules: `Az.Accounts`, `Az.RecoveryServices`, `Az.ResourceGraph`
+- Az PowerShell modules: `Az.Accounts`, `Az.RecoveryServices`, `Az.DataProtection`, `Az.ResourceGraph`
 - Reader access (minimum) on target subscriptions; Backup Contributor or higher for remediation functions
 
 ```powershell
-Install-Module Az.Accounts, Az.RecoveryServices, Az.ResourceGraph -Scope CurrentUser
+Install-Module Az.Accounts, Az.RecoveryServices, Az.DataProtection, Az.ResourceGraph -Scope CurrentUser
 ```
 
 ### Install
 
 ```powershell
 git clone https://github.com/sbkuehn/azure-backup-posture-kit.git
-cd AzureBackupPostureToolkit
+cd azure-backup-posture-kit
 Import-Module ./src/AzureBackupPostureToolkit.psd1
 ```
 
@@ -62,6 +64,9 @@ Get-AbptPostureReport -ExportPath ./backup-posture.html -Format Html
 
 # Scope to specific subscriptions
 Get-AbptPostureReport -SubscriptionId "00000000-0000-0000-0000-000000000000"
+
+# Scope to one vault type
+Get-AbptPostureReport -VaultType BackupVault
 ```
 
 ### Sample Output
@@ -74,9 +79,9 @@ Moderate :  5 vault(s)
 Weak     : 14 vault(s)
 
 Top findings:
-  [Weak] vault-prod-eastus2      Immutability not configured; soft delete at 14 days
-  [Weak] vault-legacy-centralus  Soft delete disabled
-  [Weak] vault-dr-westus3        No Resource Guard association; immutability reversible
+  [Weak] RecoveryServicesVault  vault-prod-eastus2      Immutability not configured; soft delete at 14 days
+  [Weak] BackupVault            bvault-blobs-eastus2    Soft delete disabled
+  [Weak] RecoveryServicesVault  vault-dr-westus3        No Resource Guard association; immutability reversible
 ```
 
 ## Posture Tiers
@@ -91,12 +96,14 @@ The report assigns each vault a tier based on the controls that matter in a cred
 
 The retention floor is configurable via `-SoftDeleteFloorDays` if your recovery window requirements differ.
 
+Tier criteria are evaluated on normalized states, so a Backup Vault reporting `Unlocked` immutability and a Recovery Services Vault reporting `Enabled` land in the same place: active but reversible. The normalization mapping lives in `src/Private/Helpers.ps1`.
+
 Resource Guard (MUA) status is reported as a separate signal rather than folded into the tier, because MUA deployment requires a cross-team architectural decision (separate subscription, separate administrative domain) that a scoring model should surface, not silently penalize.
 
 ## Repository Layout
 
 ```text
-AzureBackupPostureToolkit/
+azure-backup-posture-kit/
 ├── src/
 │   ├── AzureBackupPostureToolkit.psd1    # Module manifest
 │   ├── AzureBackupPostureToolkit.psm1    # Module loader
@@ -143,6 +150,7 @@ Locked immutability is the point, not a side effect. Do not lock a vault until r
 
 ## Roadmap
 
+- [x] Backup Vault coverage via Az.DataProtection (shipped in v1.1.0)
 - [ ] `Get-AbptEnhancedPolicyCoverage`: identify VMs on standard policies that qualify for four-hour recovery points
 - [ ] `New-AbptResourceGuard`: scaffold a Resource Guard deployment with cross-subscription role assignments
 - [ ] Bicep and Terraform samples for vault deployment with security controls as default

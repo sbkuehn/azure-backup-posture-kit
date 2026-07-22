@@ -63,6 +63,10 @@ function Get-AbptPostureReport {
         [string[]]$SubscriptionId,
 
         [Parameter()]
+        [ValidateSet('RecoveryServicesVault', 'BackupVault', 'All')]
+        [string]$VaultType = 'All',
+
+        [Parameter()]
         [ValidateRange(14, 180)]
         [int]$SoftDeleteFloorDays = 30,
 
@@ -77,7 +81,7 @@ function Get-AbptPostureReport {
         [switch]$PassThru
     )
 
-    $inventory = Get-AbptVaultInventory -SubscriptionId $SubscriptionId
+    $inventory = Get-AbptVaultInventory -SubscriptionId $SubscriptionId -VaultType $VaultType
 
     if (-not $inventory) {
         Write-Warning 'No Recovery Services Vaults found in scope.'
@@ -98,6 +102,7 @@ function Get-AbptPostureReport {
         [PSCustomObject]@{
             PSTypeName              = 'Abpt.PostureReportItem'
             Subscription            = $vault.Subscription
+            VaultType               = $vault.VaultType
             VaultName               = $vault.VaultName
             ResourceGroup           = $vault.ResourceGroup
             Location                = $vault.Location
@@ -130,7 +135,7 @@ function Get-AbptPostureReport {
         Write-Host ''
         Write-Host 'Top findings:' -ForegroundColor Cyan
         foreach ($item in $weak) {
-            Write-Host ("  [Weak] {0,-30} {1}" -f $item.VaultName, $item.Findings) -ForegroundColor Red
+            Write-Host ("  [Weak] {0,-22} {1,-30} {2}" -f $item.VaultType, $item.VaultName, $item.Findings) -ForegroundColor Red
         }
     }
     Write-Host ''
@@ -158,7 +163,7 @@ function Get-AbptPostureReport {
                 $generated = Get-Date -Format 'yyyy-MM-dd HH:mm'
                 $rows = foreach ($item in ($results | Sort-Object Tier, Subscription, VaultName)) {
                     $tierClass = $item.Tier.ToLower()
-                    "<tr class=""$tierClass""><td>$($item.Tier)</td><td>$($item.Subscription)</td><td>$($item.VaultName)</td><td>$($item.ImmutabilityState)</td><td>$($item.SoftDeleteState)</td><td>$($item.SoftDeleteRetentionDays)</td><td>$($item.ResourceGuardConfigured)</td><td>$($item.Findings)</td></tr>"
+                    "<tr class=""$tierClass""><td>$($item.Tier)</td><td>$($item.Subscription)</td><td>$($item.VaultType)</td><td>$($item.VaultName)</td><td>$($item.ImmutabilityState)</td><td>$($item.SoftDeleteState)</td><td>$($item.SoftDeleteRetentionDays)</td><td>$($item.ResourceGuardConfigured)</td><td>$($item.Findings)</td></tr>"
                 }
 
                 $html = @"
@@ -183,7 +188,7 @@ function Get-AbptPostureReport {
 <h1>Azure Backup Posture Report</h1>
 <div class="meta">Generated $generated | Soft delete floor: $SoftDeleteFloorDays days | AzureBackupPostureToolkit</div>
 <table>
-<thead><tr><th>Tier</th><th>Subscription</th><th>Vault</th><th>Immutability</th><th>Soft Delete</th><th>Retention (d)</th><th>Resource Guard</th><th>Findings</th></tr></thead>
+<thead><tr><th>Tier</th><th>Subscription</th><th>Type</th><th>Vault</th><th>Immutability</th><th>Soft Delete</th><th>Retention (d)</th><th>Resource Guard</th><th>Findings</th></tr></thead>
 <tbody>
 $($rows -join "`n")
 </tbody>

@@ -2,6 +2,21 @@
 
 Background on the security controls this toolkit audits, and why they matter in a credential compromise scenario.
 
+## Two Vault Types, One Posture
+
+Azure Backup spans two vault resource types, and a posture assessment that covers only one is answering an incomplete question:
+
+| | Recovery Services Vault | Backup Vault |
+|---|---|---|
+| Resource type | microsoft.recoveryservices/vaults | microsoft.dataprotection/backupvaults |
+| PowerShell module | Az.RecoveryServices | Az.DataProtection |
+| Protects | Azure VMs, SQL in VMs, SAP HANA, Azure Files | Azure Blobs, Managed Disks, PostgreSQL, AKS |
+| Immutability | Yes | Yes |
+| Soft delete | Yes | Yes |
+| Multi-User Authorization | Yes | Yes |
+
+The two APIs use different vocabulary for the same states (Unlocked vs Enabled for reversible immutability; On/Off vs Enabled/Disabled for soft delete). The toolkit normalizes both to a canonical set so tiering applies identically. If your AKS and Blob backups live in Backup Vaults with no immutability while your RSVs are locked down, your posture report should say so.
+
 ## The Threat Model
 
 Modern ransomware operations do not just encrypt production data. They target backups first, because backups are the recovery path. If an attacker compromises administrative credentials, the destructive sequence is predictable:

@@ -2,8 +2,9 @@
 #
 # get-vault-inventory.sh
 #
-# Tenant-wide Recovery Services Vault inventory with security signals,
-# using Azure Resource Graph for speed (no subscription iteration).
+# Tenant-wide vault inventory with security signals, covering BOTH Azure
+# Backup vault types: Recovery Services Vaults and Backup Vaults.
+# Uses Azure Resource Graph for speed (no subscription iteration).
 #
 # Requirements:
 #   - Azure CLI with the resource-graph extension
@@ -44,24 +45,12 @@ if ! az extension show --name resource-graph >/dev/null 2>&1; then
   exit 1
 fi
 
-QUERY=$(cat <<'KQL'
-resources
-| where type =~ "microsoft.recoveryservices/vaults"
-| extend
-    ImmutabilityState = coalesce(tostring(properties.immutabilitySettings.immutabilityState), "NotConfigured"),
-    SoftDeleteState   = coalesce(tostring(properties.securitySettings.softDeleteSettings.softDeleteState), "Unknown"),
-    SoftDeleteDays    = tostring(properties.securitySettings.softDeleteSettings.softDeleteRetentionPeriodInDays)
-| project
-    VaultName      = name,
-    ResourceGroup  = resourceGroup,
-    SubscriptionId = subscriptionId,
-    Location       = location,
-    ImmutabilityState,
-    SoftDeleteState,
-    SoftDeleteDays
-| order by VaultName asc
-KQL
-)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+QUERY_FILE="${SCRIPT_DIR}/../queries/vault-immutability-state.kql"
 
-az graph query -q "$QUERY" --first 1000 --output "$OUTPUT" \
-  --query "data" 2>/dev/null || az graph query -q "$QUERY" --first 1000 --output "$OUTPUT"
+if [[ ! -f "$QUERY_FILE" ]]; then
+  echo "Query file not found: $QUERY_FILE" >&2
+  exit 1
+fi
+
+az graph query -q "$(cat "$QUERY_FILE")" --first 1000 --output "$OUTPUT"

@@ -30,5 +30,5 @@ $results | Export-Csv "./posture-$timestamp.csv" -NoTypeInformation
 $weak = $results | Where-Object Tier -eq 'Weak'
 if ($weak) {
     Write-Host "`n$(@($weak).Count) vault(s) in the Weak tier. See docs/remediation-runbook.md for sequencing." -ForegroundColor Yellow
-    $weak | Select-Object Subscription, VaultName, Findings | Format-Table -Wrap
+    $weak | Select-Object Subscription, VaultType, VaultName, Findings | Format-Table -Wrap
 }

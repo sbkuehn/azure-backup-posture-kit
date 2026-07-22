@@ -1,15 +1,24 @@
 // Multi-User Authorization (Resource Guard) association per vault
-// Vaults with MUAConfigured == "No" allow single-admin destructive operations.
+// Covers BOTH vault types. Vaults with MUAConfigured == "No" allow
+// single-admin destructive operations.
 //
 // Author: Shannon Eldridge-Kuehn | https://shankuehn.io
 resources
 | where type =~ "microsoft.recoveryservices/vaults"
-| extend GuardRequests = tostring(properties.resourceGuardOperationRequests)
+| extend VaultType = "RecoveryServicesVault",
+         GuardRequests = tostring(properties.resourceGuardOperationRequests)
+| union (
+    resources
+    | where type =~ "microsoft.dataprotection/backupvaults"
+    | extend VaultType = "BackupVault",
+             GuardRequests = tostring(properties.resourceGuardOperationRequests)
+    )
 | extend MUAConfigured = iff(isnotempty(GuardRequests) and GuardRequests != "[]", "Yes", "No")
 | project
+    VaultType,
     VaultName      = name,
     ResourceGroup  = resourceGroup,
     SubscriptionId = subscriptionId,
     Location       = location,
     MUAConfigured
-| order by MUAConfigured asc, VaultName asc
+| order by MUAConfigured asc, VaultType asc, VaultName asc

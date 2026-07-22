@@ -38,10 +38,14 @@ function Get-AbptResourceGuardStatus {
         [string[]]$SubscriptionId,
 
         [Parameter()]
+        [ValidateSet('RecoveryServicesVault', 'BackupVault', 'All')]
+        [string]$VaultType = 'All',
+
+        [Parameter()]
         [switch]$UnprotectedOnly
     )
 
-    $inventory = Get-AbptVaultInventory -SubscriptionId $SubscriptionId
+    $inventory = Get-AbptVaultInventory -SubscriptionId $SubscriptionId -VaultType $VaultType
 
     foreach ($vault in $inventory) {
         if ($UnprotectedOnly -and $vault.ResourceGuardConfigured) {
@@ -51,6 +55,7 @@ function Get-AbptResourceGuardStatus {
         [PSCustomObject]@{
             PSTypeName              = 'Abpt.ResourceGuardStatusItem'
             Subscription            = $vault.Subscription
+            VaultType               = $vault.VaultType
             VaultName               = $vault.VaultName
             ResourceGroup           = $vault.ResourceGroup
             Location                = $vault.Location

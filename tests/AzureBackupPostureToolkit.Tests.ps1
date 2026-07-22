@@ -42,6 +42,56 @@ Describe 'Module manifest' {
     }
 }
 
+Describe 'State normalization' {
+    It 'maps Unlocked to Enabled for immutability (Backup Vault vocabulary)' {
+        ConvertTo-AbptImmutabilityState -State 'Unlocked' | Should -Be 'Enabled'
+    }
+
+    It 'maps empty immutability to NotConfigured' {
+        ConvertTo-AbptImmutabilityState -State '' | Should -Be 'NotConfigured'
+        ConvertTo-AbptImmutabilityState -State $null | Should -Be 'NotConfigured'
+    }
+
+    It 'passes Locked through unchanged' {
+        ConvertTo-AbptImmutabilityState -State 'Locked' | Should -Be 'Locked'
+    }
+
+    It 'maps On/Off to Enabled/Disabled for soft delete (Backup Vault vocabulary)' {
+        ConvertTo-AbptSoftDeleteState -State 'On'  | Should -Be 'Enabled'
+        ConvertTo-AbptSoftDeleteState -State 'Off' | Should -Be 'Disabled'
+    }
+
+    It 'passes AlwaysOn through unchanged' {
+        ConvertTo-AbptSoftDeleteState -State 'AlwaysOn' | Should -Be 'AlwaysOn'
+    }
+}
+
+Describe 'Get-AbptBackupVaultSecuritySignals' {
+    It 'extracts signals from a flattened Backup Vault object shape' {
+        $vault = [PSCustomObject]@{
+            Name                             = 'bvault-test'
+            ImmutabilityState                = 'Unlocked'
+            SoftDeleteState                  = 'AlwaysOn'
+            SoftDeleteRetentionDurationInDay = 45
+        }
+        $signals = Get-AbptBackupVaultSecuritySignals -Vault $vault
+        $signals.VaultType               | Should -Be 'BackupVault'
+        $signals.ImmutabilityState       | Should -Be 'Enabled'
+        $signals.SoftDeleteState         | Should -Be 'AlwaysOn'
+        $signals.SoftDeleteRetentionDays | Should -Be 45
+    }
+
+    It 'tiers a well-configured Backup Vault identically to an RSV' {
+        $bvSignals = [PSCustomObject]@{
+            ImmutabilityState       = 'Locked'
+            SoftDeleteState         = 'AlwaysOn'
+            SoftDeleteRetentionDays = 30
+            ResourceGuardConfigured = $false
+        }
+        Get-AbptPostureTier -Signals $bvSignals | Should -Be 'Strong'
+    }
+}
+
 Describe 'Get-AbptPostureTier' {
     It 'returns Strong for locked immutability, AlwaysOn soft delete, retention at floor' {
         $signals = [PSCustomObject]@{
