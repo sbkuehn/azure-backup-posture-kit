@@ -1,0 +1,16 @@
+# Report outputs
+*.csv
+*.json
+posture-*.html
+baseline.*
+
+# PowerShell
+*.pssproj
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
