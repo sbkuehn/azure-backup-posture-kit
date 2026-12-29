@@ -16,7 +16,7 @@
 #   ./audit-soft-delete.sh --floor-days 45    # custom floor
 #
 # Author : Shannon Eldridge-Kuehn
-# Blog   : https://shankuehn.io
+# Blog   : https://wrongroadsworthtaking.com
 
 set -euo pipefail
 

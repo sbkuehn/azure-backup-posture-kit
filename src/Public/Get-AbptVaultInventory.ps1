@@ -46,7 +46,7 @@ function Get-AbptVaultInventory {
 
     .NOTES
         Author : Shannon Eldridge-Kuehn
-        Blog   : https://shankuehn.io
+        Blog   : https://wrongroadsworthtaking.com
 
         Backup Vault support added in v1.1.0.
     #>

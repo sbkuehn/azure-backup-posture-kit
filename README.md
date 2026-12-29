@@ -7,7 +7,7 @@
 
 Cross-subscription auditing and posture assessment for Azure Backup security capabilities across **both vault types**, Recovery Services Vaults and Backup Vaults: Immutable Vaults, Multi-User Authorization (Resource Guard), soft delete, and enhanced backup policies.
 
-Companion repository for the Cloudy Musings blog post: **[Maybe I Owe Azure Backup an Apology](https://www.shankuehn.io/post/maybe-i-owe-azure-backup-an-apology)**
+Companion repository for the Wrong Roads Worth Taking blog post: **[Maybe I Owe Azure Backup an Apology](https://wrongroadsworthtaking.com/post/maybe-i-owe-azure-backup-an-apology/)**
 
 ## Why This Exists
 
@@ -165,7 +165,7 @@ Issues and pull requests welcome. If you find a posture signal this toolkit shou
 
 **Shannon Eldridge-Kuehn**
 Principal Solutions Engineer | Cloud architecture, security, and FinOps
-Blog: [Cloudy Musings](https://shankuehn.io) | GitHub: [@sbkuehn](https://github.com/sbkuehn)
+Blog: [Wrong Roads Worth Taking](https://wrongroadsworthtaking.com) | GitHub: [@sbkuehn](https://github.com/sbkuehn)
 
 ## License
 

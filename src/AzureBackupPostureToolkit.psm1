@@ -9,7 +9,7 @@
 
 .NOTES
     Author : Shannon Eldridge-Kuehn
-    Blog   : https://shankuehn.io
+    Blog   : https://wrongroadsworthtaking.com
 #>
 
 $public  = @(Get-ChildItem -Path (Join-Path $PSScriptRoot 'Public')  -Filter '*.ps1' -ErrorAction SilentlyContinue)
