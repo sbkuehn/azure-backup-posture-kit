@@ -18,7 +18,7 @@
 #   ./check-resource-guard.sh
 #
 # Author : Shannon Eldridge-Kuehn
-# Blog   : https://shankuehn.io
+# Blog   : https://wrongroadsworthtaking.com
 
 set -euo pipefail
 

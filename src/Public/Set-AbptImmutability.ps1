@@ -55,7 +55,7 @@ function Set-AbptImmutability {
 
     .NOTES
         Author : Shannon Eldridge-Kuehn
-        Blog   : https://shankuehn.io
+        Blog   : https://wrongroadsworthtaking.com
 
         The reversible state is named differently per API surface (Enabled
         vs Unlocked). This function handles the mapping; you always get the

@@ -3,7 +3,7 @@
     ModuleVersion     = '1.2.0'
     GUID              = '3f8c1a72-9b4e-4d61-a5c8-2e7d90f4b6aa'
     Author            = 'Shannon Eldridge-Kuehn'
-    CompanyName       = 'Cloudy Musings'
+    CompanyName       = 'Wrong Roads Worth Taking'
     Copyright         = '(c) 2026 Shannon Eldridge-Kuehn. Licensed under MIT.'
     Description       = 'Cross-subscription auditing and posture assessment for Azure Backup security capabilities across BOTH vault types (Recovery Services Vaults and Backup Vaults): Immutable Vaults, Multi-User Authorization (Resource Guard), soft delete, and enhanced backup policies.'
 

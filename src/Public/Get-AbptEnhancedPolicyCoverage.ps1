@@ -53,7 +53,7 @@ function Get-AbptEnhancedPolicyCoverage {
 
     .NOTES
         Author : Shannon Eldridge-Kuehn
-        Blog   : https://shankuehn.io
+        Blog   : https://wrongroadsworthtaking.com
 
         Added in v1.2.0.
     #>

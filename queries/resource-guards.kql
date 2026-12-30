@@ -2,7 +2,7 @@
 // Verify each lives in a separate subscription from the vaults it protects,
 // managed by a different administrative team.
 //
-// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+// Author: Shannon Eldridge-Kuehn | https://wrongroadsworthtaking.com
 resources
 | where type =~ "microsoft.dataprotection/resourceguards"
 | project

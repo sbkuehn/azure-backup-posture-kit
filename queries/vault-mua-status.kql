@@ -2,7 +2,7 @@
 // Covers BOTH vault types. Vaults with MUAConfigured == "No" allow
 // single-admin destructive operations.
 //
-// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+// Author: Shannon Eldridge-Kuehn | https://wrongroadsworthtaking.com
 resources
 | where type =~ "microsoft.recoveryservices/vaults"
 | extend VaultType = "RecoveryServicesVault",

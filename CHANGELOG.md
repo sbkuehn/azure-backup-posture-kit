@@ -36,7 +36,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ### Added
 
-- Initial release, companion to the Cloudy Musings post "Maybe I Owe Azure Backup an Apology"
+- Initial release, companion to the Wrong Roads Worth Taking post "Maybe I Owe Azure Backup an Apology"
 - `Get-AbptVaultInventory`: cross-subscription vault enumeration with immutability, soft delete, and Resource Guard signals
 - `Get-AbptSoftDeleteAudit`: exception reporting against a configurable retention floor with recommended actions
 - `Get-AbptResourceGuardStatus`: Multi-User Authorization coverage reporting

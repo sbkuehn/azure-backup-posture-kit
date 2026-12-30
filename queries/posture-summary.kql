@@ -3,7 +3,7 @@
 // Moderate : immutability Enabled or Locked, soft delete not Disabled
 // Weak     : everything else
 //
-// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+// Author: Shannon Eldridge-Kuehn | https://wrongroadsworthtaking.com
 resources
 | where type =~ "microsoft.recoveryservices/vaults"
 | extend

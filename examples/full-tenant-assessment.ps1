@@ -9,7 +9,7 @@
 
 .NOTES
     Author : Shannon Eldridge-Kuehn
-    Blog   : https://shankuehn.io
+    Blog   : https://wrongroadsworthtaking.com
 #>
 
 Import-Module "$PSScriptRoot/../src/AzureBackupPostureToolkit.psd1" -Force

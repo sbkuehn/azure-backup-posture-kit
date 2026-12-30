@@ -5,7 +5,7 @@
 // Paste into Azure Resource Graph Explorer or run via:
 //   az graph query -q "$(cat queries/vault-immutability-state.kql)"
 //
-// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+// Author: Shannon Eldridge-Kuehn | https://wrongroadsworthtaking.com
 resources
 | where type =~ "microsoft.recoveryservices/vaults"
 | extend

@@ -16,7 +16,7 @@
 #   ./get-vault-inventory.sh --output json   # json output
 #
 # Author : Shannon Eldridge-Kuehn
-# Blog   : https://shankuehn.io
+# Blog   : https://wrongroadsworthtaking.com
 
 set -euo pipefail
 

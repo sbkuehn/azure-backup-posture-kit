@@ -6,7 +6,7 @@
 // Paste into Azure Resource Graph Explorer or run via:
 //   az graph query -q "$(cat queries/vm-policy-subtype.kql)"
 //
-// Author: Shannon Eldridge-Kuehn | https://shankuehn.io
+// Author: Shannon Eldridge-Kuehn | https://wrongroadsworthtaking.com
 recoveryservicesresources
 | where type =~ "microsoft.recoveryservices/vaults/backuppolicies"
 | extend

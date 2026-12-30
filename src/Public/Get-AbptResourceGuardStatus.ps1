@@ -29,7 +29,7 @@ function Get-AbptResourceGuardStatus {
 
     .NOTES
         Author : Shannon Eldridge-Kuehn
-        Blog   : https://shankuehn.io
+        Blog   : https://wrongroadsworthtaking.com
     #>
     [CmdletBinding()]
     [OutputType([PSCustomObject])]
