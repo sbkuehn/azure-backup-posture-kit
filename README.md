@@ -164,7 +164,7 @@ Issues and pull requests welcome. If you find a posture signal this toolkit shou
 ## Author
 
 **Shannon Eldridge-Kuehn**
-Principal Cloud & AI Architect | Cloud architecture, security, and FinOps
+Principal Architect, Cloud & AI @ Myriad360 | Cloud architecture, security, and FinOps
 Blog: [Wrong Roads Worth Taking](https://wrongroadsworthtaking.com) | GitHub: [@sbkuehn](https://github.com/sbkuehn)
 
 ## License
